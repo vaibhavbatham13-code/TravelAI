@@ -149,15 +149,26 @@ def weather_agent(state: TravelState):
 
 def destination_agent(state: TravelState):
 
+
     prompt = f"""
     Suggest tourist places and attractions in
     {state['destination']}.
 
+    Travel duration: {state['days']} days.
     Travel style: {state['travel_style']}
     Interests: {state['interests']}
 
     Recommend places matching these preferences.
+
+    IMPORTANT RULES:
+    1. Recommend attractions suitable for the given travel duration.
+    2. Do not generate a day-wise itinerary.
+    3. Do not suggest 2-day, 3-day, or any other sample itinerary.
+    4. Only provide destination information, attractions,
+       cultural highlights, and relevant travel suggestions.
+    5. The itinerary will be generated separately by the Itinerary Agent.
     """
+
 
     for attempt in range(3):
 
