@@ -287,6 +287,253 @@ Remaining Budget: ₹6000
             result["final_plan"]
         )
 
+    @patch("script4.llm")
+    def test_missing_destination(self, mock_llm):
+
+        mock_llm.invoke.return_value = MagicMock(
+            content="QUALITY STATUS: NEEDS ATTENTION"
+        )
+
+        state = create_test_state()
+        state["destination"] = ""
+
+        result = review_agent(state)
+
+        self.assertIn(
+            "Destination is missing.",
+            result["final_plan"]
+        )
+
+        self.assertIn(
+            "NEEDS ATTENTION",
+            result["final_plan"]
+        )
+
+
+    @patch("script4.llm")
+    def test_invalid_trip_duration(self, mock_llm):
+
+        mock_llm.invoke.return_value = MagicMock(
+            content="QUALITY STATUS: NEEDS ATTENTION"
+        )
+
+        state = create_test_state()
+        state["days"] = 0
+
+        result = review_agent(state)
+
+        self.assertIn(
+            "Invalid trip duration.",
+            result["final_plan"]
+        )
+
+        self.assertIn(
+            "NEEDS ATTENTION",
+            result["final_plan"]
+        )
+
+    @patch("script4.llm")
+    def test_invalid_budget(self, mock_llm):
+
+        mock_llm.invoke.return_value = MagicMock(
+            content="QUALITY STATUS: NEEDS ATTENTION"
+        )
+
+        state = create_test_state()
+        state["budget"] = 0
+
+        result = review_agent(state)
+
+        self.assertIn(
+            "Invalid travel budget.",
+            result["final_plan"]
+        )
+
+        self.assertIn(
+            "NEEDS ATTENTION",
+            result["final_plan"]
+        )
+
+    @patch("script4.llm")
+    def test_missing_destination_recommendations(self, mock_llm):
+
+        mock_llm.invoke.return_value = MagicMock(
+            content="QUALITY STATUS: NEEDS ATTENTION"
+        )
+
+        state = create_test_state()
+        state["destination_plan"] = ""
+
+        result = review_agent(state)
+
+        self.assertIn(
+            "Destination recommendations missing.",
+            result["final_plan"]
+        )
+
+        self.assertIn(
+            "NEEDS ATTENTION",
+            result["final_plan"]
+        )
+
+    @patch("script4.llm")
+    def test_missing_itinerary(self, mock_llm):
+
+        mock_llm.invoke.return_value = MagicMock(
+            content="QUALITY STATUS: NEEDS ATTENTION"
+        )
+
+        state = create_test_state()
+        state["itinerary_plan"] = ""
+
+        result = review_agent(state)
+
+        self.assertIn(
+            "Itinerary information missing.",
+            result["final_plan"]
+        )
+
+        self.assertIn(
+            "NEEDS ATTENTION",
+            result["final_plan"]
+        )
+
+    @patch("script4.llm")
+    def test_missing_estimated_trip_cost(self, mock_llm):
+            mock_llm.invoke.return_value = MagicMock(
+                content="QUALITY STATUS: NEEDS ATTENTION"
+            )
+
+            state = create_test_state()
+
+            state["budget_plan"] = """
+    Accommodation: ₹6000
+    Food: ₹3000
+    Transportation: ₹3000
+    Activities: ₹3000
+    Remaining Budget: ₹0
+    """
+
+            result = review_agent(state)
+
+            self.assertIn(
+                "Could not verify estimated trip cost.",
+                result["final_plan"]
+            )
+
+            self.assertIn(
+                "NEEDS ATTENTION",
+                result["final_plan"]
+            )
+
+    @patch("script4.llm")
+    def test_missing_remaining_budget(self, mock_llm):
+        mock_llm.invoke.return_value = MagicMock(
+            content="QUALITY STATUS: NEEDS ATTENTION"
+        )
+
+        state = create_test_state()
+
+        state["budget_plan"] = """
+    Accommodation: ₹6000
+    Food: ₹3000
+    Transportation: ₹3000
+    Activities: ₹3000
+
+    Estimated Trip Cost: ₹15000
+    """
+
+        result = review_agent(state)
+
+        self.assertIn(
+            "Remaining budget information missing.",
+            result["final_plan"]
+        )
+
+        self.assertIn(
+            "NEEDS ATTENTION",
+            result["final_plan"]
+        )
+
+    @patch("script4.llm")
+    def test_incorrect_budget_component_total(self, mock_llm):
+            mock_llm.invoke.return_value = MagicMock(
+                content="QUALITY STATUS: NEEDS ATTENTION"
+            )
+
+            state = create_test_state()
+
+            state["budget_plan"] = """
+    Accommodation: ₹6000
+    Food: ₹3000
+    Transportation: ₹3000
+    Activities: ₹1000
+
+    Estimated Trip Cost: ₹15000
+    Remaining Budget: ₹0
+    """
+
+            result = review_agent(state)
+
+            self.assertIn(
+                "Budget components do not match estimated trip cost.",
+                result["final_plan"]
+            )
+
+            self.assertIn(
+                "NEEDS ATTENTION",
+                result["final_plan"]
+            )
+
+
+    @patch("script4.llm")
+    def test_missing_budget_information(self, mock_llm):
+
+        mock_llm.invoke.return_value = MagicMock(
+            content="QUALITY STATUS: NEEDS ATTENTION"
+        )
+
+        state = create_test_state()
+        state["budget_plan"] = ""
+
+        result = review_agent(state)
+
+        self.assertIn(
+            "Budget information missing.",
+            result["final_plan"]
+        )
+
+        self.assertIn(
+            "NEEDS ATTENTION",
+            result["final_plan"]
+        )
+
+        mock_llm.invoke.assert_not_called()
+
+    @patch("script4.llm")
+    def test_gemini_api_failure(self, mock_llm):
+
+        mock_llm.invoke.side_effect = Exception(
+            "Gemini API unavailable"
+        )
+
+        state = create_test_state()
+        result = review_agent(state)
+
+        self.assertIn(
+            "Python validation was still performed.",
+            result["final_plan"]
+        )
+
+        self.assertIn(
+            "PYTHON VALIDATION:\nPASSED",
+            result["final_plan"]
+        )
+
+        self.assertIn(
+            "AI review unavailable:",
+            result["final_plan"]
+        )
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
