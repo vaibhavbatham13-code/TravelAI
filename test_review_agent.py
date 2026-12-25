@@ -220,6 +220,73 @@ Remaining Budget: ₹6000
             result["final_plan"]
         )
 
+    @patch("script4.llm")
+    def test_extra_destination_itinerary_detected(self, mock_llm):
+
+        mock_llm.invoke.return_value = MagicMock(
+            content="QUALITY STATUS: NEEDS ATTENTION"
+        )
+
+        state = create_test_state()
+        state["days"] = 2
+
+        state["destination_plan"] = """
+        Recommended attractions:
+        Amer Fort, Hawa Mahal and City Palace.
+
+        Suggested 3-Day Cultural Itinerary:
+        Day 1: Visit Amer Fort.
+        Day 2: Visit Hawa Mahal.
+        Day 3: Visit City Palace.
+        """
+
+        state["itinerary_plan"] = """
+        Day 1: Visit Amer Fort.
+        Day 2: Visit Hawa Mahal.
+        """
+
+        result = review_agent(state)
+
+        self.assertIn(
+            "Destination recommendations contain an itinerary",
+            result["final_plan"]
+        )
+
+        self.assertIn(
+            "NEEDS ATTENTION",
+            result["final_plan"]
+        )
+
+    @patch("script4.llm")
+    def test_destination_recommendations_without_extra_itinerary(self, mock_llm):
+
+        mock_llm.invoke.return_value = MagicMock(
+            content="QUALITY STATUS: PASSED"
+        )
+
+        state = create_test_state()
+        state["days"] = 2
+
+        state["destination_plan"] = """
+        Recommended attractions:
+        Amer Fort, Hawa Mahal and City Palace.
+
+        Historical landmarks and cultural experiences
+        suitable for the requested trip.
+        """
+
+        state["itinerary_plan"] = """
+        Day 1: Visit Amer Fort.
+        Day 2: Visit Hawa Mahal.
+        """
+
+        result = review_agent(state)
+
+        self.assertNotIn(
+            "Destination recommendations contain an itinerary",
+            result["final_plan"]
+        )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

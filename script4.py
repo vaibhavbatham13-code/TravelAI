@@ -236,6 +236,13 @@ def itinerary_agent(state: TravelState):
     - Do NOT create a separate budget breakdown.
     - The Budget Agent is the only source of financial calculations.
     
+    DURATION VALIDATION RULES:
+
+    - Generate exactly {state['days']} days.
+    - Never add extra days.
+    - Never include a sample itinerary for a different duration.
+    - Do not add alternative day-wise travel plans.
+    - The final itinerary must end at Day {state['days']}.
 
     IMPORTANT:
     The Budget Agent will calculate the complete
@@ -315,16 +322,18 @@ def review_agent(state: TravelState):
         validation_messages = []
 
         # 1. Basic input validation
+
         if not destination:
             validation_messages.append("Destination is missing.")
 
-        if not isinstance(days, (int, float)) or days <= 0:
+        if not isinstance(days, int) or isinstance(days, bool) or days <= 0:
             validation_messages.append("Invalid trip duration.")
 
-        if not isinstance(budget, (int, float)) or budget <= 0:
+        if not isinstance(budget, (int, float)) or isinstance(budget, bool) or budget <= 0:
             validation_messages.append("Invalid travel budget.")
 
         # 2. Required information validation
+
         if not destination_plan:
             validation_messages.append("Destination recommendations missing.")
 
@@ -338,7 +347,8 @@ def review_agent(state: TravelState):
             validation_messages.append("Budget information missing.")
 
         # 3. Itinerary day validation
-        if itinerary and isinstance(days, (int, float)) and days > 0:
+
+        if itinerary and isinstance(days, int) and days > 0:
 
             day_numbers = re.findall(
                 r"\bDay\s+(\d+)\b",
@@ -347,15 +357,47 @@ def review_agent(state: TravelState):
             )
 
             actual_days = sorted(set(int(day) for day in day_numbers))
-            expected_days = list(range(1, int(days) + 1))
+            expected_days = list(range(1, days + 1))
 
             if actual_days != expected_days:
                 validation_messages.append(
                     f"Itinerary days mismatch. Expected {expected_days}, "
                     f"but found {actual_days}."
                 )
+            # 4. Destination recommendation validation
 
-        # 4. Budget validation
+        print("DEBUG destination_plan:", repr(destination_plan))
+        print("DEBUG destination_plan type:", type(destination_plan))
+        print("DEBUG requested days:", repr(days))
+
+        if destination_plan and isinstance(days, int) and not isinstance(days, bool) and days > 0:
+
+            destination_days = re.findall(
+                r"(?im)^\s*"
+                r"(?:#{1,6}\s*)?"
+                r"(?:\*\*)?"
+                r"(?:Suggested|Recommended|Sample|Proposed)"
+                r"\s+(\d+)\s*[- ]Day\b",
+                destination_plan
+            )
+
+            print("DEBUG destination_days:", destination_days)
+
+            extra_duration = [
+                int(day)
+                for day in destination_days
+                if int(day) != days
+            ]
+
+            if extra_duration:
+                validation_messages.append(
+                    "Destination recommendations contain an itinerary "
+                    f"for a different duration: {extra_duration}. "
+                    f"Requested duration is {days} days."
+                )
+
+        # 5. Budget validation
+
         if budget_plan and isinstance(budget, (int, float)):
 
             estimated_match = re.search(
@@ -393,13 +435,11 @@ def review_agent(state: TravelState):
                     estimated_match.group(1).replace(",", "")
                 )
 
-                # Check whether estimated cost exceeds budget
                 if estimated_cost > budget:
                     validation_messages.append(
                         "Estimated trip cost exceeds total budget."
                     )
 
-                # Check remaining budget
                 if remaining_match:
 
                     remaining_budget = float(
@@ -413,7 +453,6 @@ def review_agent(state: TravelState):
                             "Remaining budget calculation is incorrect."
                         )
 
-                # Check budget components
                 component_total = 0
                 missing_components = []
 
@@ -442,10 +481,12 @@ def review_agent(state: TravelState):
                         component_total - estimated_cost
                 ) > 0.01:
                     validation_messages.append(
-                        "Budget components total does not match estimated trip cost."
+                        "Budget components total does not match "
+                        "estimated trip cost."
                     )
 
-        # 5. Final Python validation status
+        # 6. Python validation status
+
         validation_status = (
             "PASSED" if not validation_messages else "NEEDS ATTENTION"
         )
@@ -456,7 +497,8 @@ def review_agent(state: TravelState):
             else "No rule-based validation issues detected."
         )
 
-        # 6. Gemini AI quality review
+        # 7. Gemini AI quality review
+
         try:
 
             if destination_plan and itinerary and budget_plan:
@@ -477,8 +519,14 @@ def review_agent(state: TravelState):
                 Budget Plan:
                 {budget_plan}
 
-                Identify factual uncertainty, poor recommendations,
-                unrealistic estimates and inconsistencies.
+                Check:
+                1. Requested duration consistency.
+                2. Relevance to travel interests.
+                3. Logical geographical organization.
+                4. Budget consistency.
+                5. Realistic travel schedules.
+
+                Identify factual uncertainty and inconsistencies.
 
                 Do not claim that external information has been verified.
 
@@ -491,19 +539,23 @@ def review_agent(state: TravelState):
 
                 if isinstance(ai_review, list):
                     ai_review = "".join(
-                        item.get("text", "") if isinstance(item, dict)
+                        item.get("text", "")
+                        if isinstance(item, dict)
                         else str(item)
                         for item in ai_review
                     )
 
             else:
-                ai_review = "AI review skipped because required information is missing."
+                ai_review = (
+                    "AI review skipped because required information is missing."
+                )
 
         except Exception as error:
 
             ai_review = f"AI quality review unavailable: {error}"
 
-        # 7. Final report
+        # 8. Final report
+
         final_plan = f"""
     TRAVELAI - HYBRID VALIDATION REPORT
 
@@ -534,10 +586,10 @@ def review_agent(state: TravelState):
     """
 
         return {
-            "final_plan": final_plan,
+            "final_plan": final_plan
+        }
 
-
-        "final_plan": f"""
+        f"""
 TRAVELAI - FINAL TRAVEL PLAN
 
 Destination: {destination}
@@ -562,7 +614,7 @@ VALIDATION STATUS:
 VALIDATION REPORT:
 {issues}
 """
-    }
+
 
 
 graph = StateGraph(TravelState)
@@ -819,6 +871,36 @@ def review_agent(state: TravelState):
             validation_messages.append(
                 f"Itinerary day mismatch. Expected {days} days, "
                 f"found day labels: {found_days}."
+            )
+    # Check destination recommendations for incorrect itinerary duration
+
+    if (
+        destination_plan
+        and isinstance(days, int)
+        and not isinstance(days, bool)
+        and days > 0
+    ):
+
+        destination_days = re.findall(
+            r"(?im)^\s*"
+            r"(?:#{1,6}\s*)?"
+            r"(?:\*\*)?"
+            r"(?:Suggested|Recommended|Sample|Proposed)"
+            r"\s+(\d+)\s*[- ]Day\b",
+            destination_plan
+        )
+
+        extra_duration = [
+            int(day)
+            for day in destination_days
+            if int(day) != days
+        ]
+
+        if extra_duration:
+            validation_messages.append(
+                "Destination recommendations contain an itinerary "
+                f"for a different duration: {extra_duration}. "
+                f"Requested duration is {days} days."
             )
     budget_match = re.search(
         r"Estimated Trip Cost:\s*₹?\s*([\d,]+(?:\.\d+)?)",
