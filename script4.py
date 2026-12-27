@@ -202,6 +202,7 @@ def destination_agent(state: TravelState):
 
             print(f"Request failed. Retrying {attempt + 2}/3...")
             time.sleep(2 ** attempt)
+
 def itinerary_agent(state: TravelState):
 
     prompt = f"""
@@ -212,43 +213,64 @@ def itinerary_agent(state: TravelState):
     Interests: {state['interests']}
     Total user budget: ₹{state['budget']}
 
-    Requirements:
+    REQUIREMENTS:
 
     1. Create exactly {state['days']} days.
-    2. Clearly label each day as Day 1, Day 2, etc.
-    3. Personalize activities according to travel style and interests.
-    4. Include morning, afternoon and evening activities.
-    5. Arrange activities in a logical geographical order.
-    6. Keep the schedule realistic and balanced.
-    7. Do NOT generate a separate trip budget.
-    8. Do NOT provide accommodation, food, transport,
-       ticket, or total cost estimates.
-    9. Do not invent exact ticket prices or travel costs.
-    10. Focus only on itinerary, activities, timings,
-        locations and logical travel routes.
-    BUDGET RULES:
+    2. Label each day clearly.
+    3. Include morning, afternoon and evening activities.
+    4. Personalize activities to travel style and interests.
+    5. Arrange attractions in logical geographical order.
+    6. Avoid unnecessary backtracking between locations.
+    7. Keep the schedule realistic and balanced.
+    8. Allow sufficient travel time between attractions.
+    9. Include reasonable breaks for meals and rest.
+    10. Avoid scheduling distant attractions back-to-back.
+    11. Do not assume that travel between locations takes
+        only 10-15 minutes.
+    12. Include buffer time for traffic, parking and queues.
+    13. Do not schedule activities beyond their likely
+        visiting hours. If uncertain, mention verification.
 
-    - The user's total available budget is ₹{state['budget']}.
-    - You may mention the total budget as context.
-    - Do NOT calculate or estimate individual expenses.
-    - Do NOT provide category-wise costs.
-    - Do NOT provide an estimated total trip cost.
-    - Do NOT create a separate budget breakdown.
-    - The Budget Agent is the only source of financial calculations.
-    
-    DURATION VALIDATION RULES:
+    BUDGET-AWARE RECOMMENDATIONS:
+
+    - Consider the user's total budget of ₹{state['budget']}.
+    - Prefer affordable and practical activities.
+    - Recommend restaurants appropriate for the budget.
+    - Avoid premium restaurants if they conflict with
+      the user's available budget.
+    - Prefer local food experiences and reasonably
+      priced dining options.
+    - Do not invent exact restaurant prices or ticket prices.
+    - Do not calculate individual expenses or total costs.
+    - The Budget Agent handles all financial calculations.
+
+    ROUTE OPTIMIZATION:
+
+    - Group nearby attractions together.
+    - Avoid unnecessary route backtracking.
+    - Consider attraction locations before deciding
+      the visit sequence.
+    - Place attractions along the route where practical.
+    - Do not create unrealistic sunset or travel connections.
+    - Keep sufficient transition time between activities.
+
+    DURATION VALIDATION:
 
     - Generate exactly {state['days']} days.
     - Never add extra days.
-    - Never include a sample itinerary for a different duration.
-    - Do not add alternative day-wise travel plans.
-    - The final itinerary must end at Day {state['days']}.
+    - Never include alternative day-wise itineraries.
+    - The itinerary must end at Day {state['days']}.
 
-    IMPORTANT:
-    The Budget Agent will calculate the complete
-    financial breakdown separately.
+    OUTPUT RESTRICTIONS:
 
-    Return a clear day-wise itinerary.
+    - Do not generate a separate budget breakdown.
+    - Do not provide accommodation cost estimates.
+    - Do not provide food or transportation cost estimates.
+    - Do not calculate ticket or activity expenses.
+    - Focus only on activities, locations, timings,
+      route order and practical travel guidance.
+
+    Return a clear and practical day-wise itinerary.
     """
 
     response = llm.invoke(prompt)
@@ -264,8 +286,6 @@ def itinerary_agent(state: TravelState):
         )
 
     return {"itinerary_plan": content}
-
-
 
 def budget_agent(state: TravelState):
 
@@ -364,14 +384,20 @@ def review_agent(state: TravelState):
                     f"Itinerary days mismatch. Expected {expected_days}, "
                     f"but found {actual_days}."
                 )
-            # 4. Destination recommendation validation
+        # 4. Destination recommendation validation
 
         print("DEBUG destination_plan:", repr(destination_plan))
         print("DEBUG destination_plan type:", type(destination_plan))
         print("DEBUG requested days:", repr(days))
 
-        if destination_plan and isinstance(days, int) and not isinstance(days, bool) and days > 0:
+        if (
+                destination_plan
+                and isinstance(days, int)
+                and not isinstance(days, bool)
+                and days > 0
+        ):
 
+            # Detect duration-specific itinerary headings
             destination_days = re.findall(
                 r"(?im)^\s*"
                 r"(?:#{1,6}\s*)?"
@@ -383,6 +409,7 @@ def review_agent(state: TravelState):
 
             print("DEBUG destination_days:", destination_days)
 
+            # Find duration mismatches
             extra_duration = [
                 int(day)
                 for day in destination_days
@@ -395,7 +422,6 @@ def review_agent(state: TravelState):
                     f"for a different duration: {extra_duration}. "
                     f"Requested duration is {days} days."
                 )
-
         # 5. Budget validation
 
         if budget_plan and isinstance(budget, (int, float)):
@@ -722,19 +748,36 @@ def weather_agent(state: TravelState):
             ""
             "weather": weather}
 
+
 def destination_agent(state: TravelState):
-    response = llm.invoke(f"""Suggedt tourist places and attractions in {state['destination']} based on
-    the travelers preferences.
+    response = llm.invoke(f"""
+    Suggest tourist places and attractions in {state['destination']}
+    based on the traveler's preferences.
+
     Travel style: {state['travel_style']}
     Interests: {state['interests']}
-    Recommended places that match these preferences.""")
+    Requested trip duration: {state['days']} days.
+
+    REQUIREMENTS:
+    1. Recommend relevant tourist places and attractions.
+    2. Explain their historical, cultural or recreational value.
+    3. Personalize recommendations to the traveler's interests.
+    4. DO NOT create any itinerary or day-wise schedule.
+    5. DO NOT mention any suggested 2-day, 3-day or other duration itinerary.
+    6. The separate itinerary agent will create the exact requested
+       {state['days']}-day itinerary.
+    7. Return only destination recommendations.
+
+    """)
     content = response.content
 
-    if isinstance(content,list):
-      content = "".join(item.get("text","") if isinstance(item, dict) else str(item)
-                        for item in content)
+    if isinstance(content, list):
+        content = "".join(
+            item.get("text", "") if isinstance(item, dict) else str(item)
+            for item in content
+        )
 
-    return{"destination_plan": content}
+    return {"destination_plan": content}
 
 def itinerary_agent(state: TravelState):
 
@@ -775,6 +818,17 @@ def itinerary_agent(state: TravelState):
     - Allocate realistic time for every attraction.
     - Include reasonable travel time between locations.
     - Avoid scheduling distant attractions back-to-back.
+    
+    - Do not include Nahargarh Fort in the itinerary.
+    - Prioritize a manageable number of attractions each day.
+    - Avoid overcrowding the daily schedule.
+    - Prefer sufficient sightseeing time over visiting
+      too many attractions.
+    - Keep Day 1 focused on the Amer and northern Jaipur area.
+    - Visit Jal Mahal only as a short photo stop
+      when it fits the return route.
+    - Avoid unnecessary geographical backtracking.
+
     Return only the detailed day-wise itinerary.
     """
 
@@ -1145,8 +1199,8 @@ if __name__ == "__main__":
 
     result = app.invoke({
         "destination": "Jaipur",
-        "days": 3,
-        "budget": 15000,
+        "days": 2,
+        "budget": 10000,
         "travel_style": "Cultural",
         "interests": "History, food"
     })

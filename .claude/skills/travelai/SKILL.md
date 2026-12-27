@@ -91,8 +91,8 @@ Replace all placeholders with the user's actual travel inputs.
 Execution procedure:
 
 1. Collect all five required inputs.
-2. Validate the inputs using the documented validation rules.
-3. Execute `${CLAUDE_SKILL_DIR}/scripts/call_travelai.py`.
+2. Validate the inputs using the documented validation rules
+3. ${CLAUDE_SKILL_DIR}/scripts/call_travelai_api.py
 4. Wait for the script to complete.
 5. Check whether execution succeeded.
 6. Extract the JSON response.

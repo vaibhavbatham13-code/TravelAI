@@ -424,21 +424,17 @@
 
 # 
 
-# \### Current Test Results
+# \
+### Current Test Results
 
-# 
+| Metric | Result |
+|---|---:|
+| Total Test Cases | 20 |
+| Passed | 20 |
+| Failed | 0 |
+| Execution Time | 0.062 seconds |
+| Test Status | PASSED |
 
-# | Metric | Result |
-
-# |---|---:|
-
-# | Total Test Cases | 10 |
-
-# | Passed | 10 |
-
-# | Failed | 0 |
-
-# 
 
 # \### Validation Layers
 
@@ -580,6 +576,19 @@
 
 # \*\*Developed as an AI-powered multi-agent travel planning project.\*\*
 
+## Agensi Skill
+
+TravelAI includes an Agensi Skill that allows compatible AI agent environments to interact with the TravelAI API.
+
+### Skill Structure
+
+- `agensi_skill/SKILL.md` — Skill instructions
+- `agensi_skill/scripts/validate_input.py` — Input validation
+- `agensi_skill/scripts/call_travelai_api.py` — TravelAI API integration
+- `agensi_skill/references/workflow.md` — Agent workflow documentation
+- `agensi_skill/references/output-format.md` — Output format guidelines
+
+A Claude Code skill is also available under `.claude/skills/travelai/`.
 
 
 
