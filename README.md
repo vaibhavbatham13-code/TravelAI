@@ -1,430 +1,232 @@
-# \# TravelAI
+# ✈️ TravelAI – Multi-Agent AI Travel Planning System
+
+TravelAI is an AI-powered travel planning system that uses a multi-agent architecture to generate personalized travel plans based on user preferences, budget, destination, and trip duration.
+
+The project uses **LangGraph** to coordinate specialized AI agents and **Google Gemini** to support intelligent travel planning and itinerary generation.
+
+## 📌 Project Overview
+
+TravelAI automates the travel planning process through a coordinated workflow of specialized agents.
+
+The system generates a structured travel plan that includes:
+
+- Weather information
+- Destination recommendations
+- Day-wise travel itinerary
+- Budget breakdown
+- Python-based validation
+- Gemini AI quality review
+
+## ✨ Key Features
+
+- **Multi-Agent Architecture:** Five specialized agents work together through LangGraph.
+- **Personalized Planning:** Generates travel plans using destination, budget, interests, and travel style.
+- **Weather Information:** Integrates Open-Meteo for weather-related information.
+- **Budget Analysis:** Provides a structured budget breakdown.
+- **Hybrid Validation:** Combines Python rule-based validation with Gemini AI quality review.
+- **REST API:** Provides travel planning functionality through FastAPI.
+- **Interactive Interface:** Uses Streamlit for user interaction.
 
-# \### Multi-Agent AI Travel Planning System
+## 🤖 Multi-Agent Architecture
 
-# 
+TravelAI uses a five-agent workflow coordinated through LangGraph.
 
-# \## 📌 Project Overview
+### Agent Workflow
 
-# 
+1. **Weather Agent:** Retrieves weather-related information.
+2. **Destination Agent:** Provides destination recommendations.
+3. **Itinerary Agent:** Generates a day-wise travel itinerary.
+4. **Budget Agent:** Analyzes and organizes the estimated travel budget.
+5. **Review Agent:** Evaluates the generated plan using Python validation and Gemini AI quality review.
 
-# TravelAI is a multi-agent AI-powered travel planning system designed to generate personalized travel plans based on user preferences, travel duration, destination, and budget.
+### Workflow Sequence
 
-# 
+Weather Agent → Destination Agent → Itinerary Agent → Budget Agent → Review Agent → Final Travel Plan
 
-# The system uses \*\*LangGraph\*\* to coordinate multiple specialized AI agents that collaborate to generate travel recommendations, create day-wise itineraries, estimate travel expenses, and review the overall quality of the generated travel plan.
+## 🛠️ Technology Stack
 
-# 
+| Category | Technology |
+|---|---|
+| Programming Language | Python |
+| AI Model | Google Gemini |
+| Multi-Agent Framework | LangGraph |
+| Backend Framework | FastAPI |
+| Frontend Framework | Streamlit |
+| Weather Integration | Open-Meteo |
+| API Server | Uvicorn |
+| Testing Framework | Python unittest |
+| Deployment Platform | Render |
+| Version Control | Git and GitHub |
 
-# TravelAI integrates a \*\*FastAPI backend\*\*, \*\*Streamlit frontend\*\*, and \*\*Google Gemini\*\* to provide an interactive and intelligent travel planning experience.
+## 📂 Project Structure
 
-# 
+```text
+TravelAI/
+│
+├── app.py
+├── api.py
+├── script4.py
+├── test_review_agent.py
+├── requirements.txt
+├── README.md
+│
+├── agensi_skill/
+│   ├── SKILL.md
+│   ├── scripts/
+│   │   ├── validate_input.py
+│   │   └── call_travelai_api.py
+│   └── references/
+│       ├── workflow.md
+│       └── output-format.md
+│
+└── .claude/
+    └── skills/
+        └── travelai/
+            ├── SKILL.md
+            ├── scripts/
+            └── references/
+```
 
-# The project also incorporates Python-based rule validation and AI-powered quality assessment to improve the reliability and consistency of generated travel plans.
+## ⚙️ Installation and Setup
 
-# 
+### 1. Clone the Repository
 
-# \## ✨ Key Features
+```bash
+git clone https://github.com/vaibhavbatham13-code/TravelAI.git
+```
 
-# 
+### 2. Navigate to the Project Directory
 
-# \- \*\*Multi-Agent Architecture:\*\* Uses five specialized AI agents coordinated through LangGraph.
+```bash
+cd TravelAI
+```
 
-# \- \*\*Weather Information:\*\* Retrieves weather information to support travel planning.
+### 3. Create a Virtual Environment
 
-# \- \*\*Destination Recommendations:\*\* Suggests attractions and experiences based on user preferences.
+```bash
+python -m venv venv
+```
 
-# \- \*\*Personalized Itinerary:\*\* Generates day-wise travel plans according to the requested duration.
+Activate it on Windows:
 
-# \- \*\*Budget Planning:\*\* Estimates accommodation, food, transportation, and activity expenses.
+```powershell
+.\venv\Scripts\Activate
+```
 
-# \- \*\*Hybrid Validation:\*\* Combines Python rule-based validation with Gemini AI quality review.
+### 4. Install Dependencies
 
-# \- \*\*REST API:\*\* Provides travel planning functionality through a FastAPI backend.
+```bash
+pip install -r requirements.txt
+```
 
-# \- \*\*Cloud Deployment:\*\* Backend is deployed on Render.
+### 5. Configure Environment Variables
 
-# 
+Create a `.env` file in the project directory and configure your Google Gemini API key:
 
-# \## 🛠️ Technology Stack
+```env
+GOOGLE_API_KEY=your_google_api_key
+```
 
-# 
+Keep your API key private. Never commit API keys or other sensitive credentials to a public repository.
 
-# | Category | Technologies |
+### 6. Run the Streamlit Application
 
-# |---|---|
+```bash
+streamlit run app.py
+```
 
-# | Programming Language | Python |
+### 7. Run the FastAPI Backend Locally
 
-# | AI and Agent Frameworks | LangChain, LangGraph, Google Gemini |
+```bash
+uvicorn api:app --reload
+```
 
-# | Backend | FastAPI, Uvicorn |
+The local API documentation will be available at:
 
-# | Frontend | Streamlit |
+```text
+http://127.0.0.1:8000/docs
+```
 
-# | External APIs | Open-Meteo API |
+## 🌐 API Documentation
 
-# | Testing | Python unittest, Rule-based validation |
+TravelAI provides a REST API through FastAPI.
 
-# | Deployment | Render, GitHub |
+### Live Backend
 
-# | Development Tools | PyCharm, Git, GitHub |
+https://travelai-api-cjjx.onrender.com
 
-# 
+### Swagger API Documentation
 
-# \## 🧠 Multi-Agent Architecture
+https://travelai-api-cjjx.onrender.com/docs
 
-# 
+### Available Endpoints
 
-# TravelAI uses a multi-agent architecture built with LangGraph. Five specialized AI agents collaborate through a shared state to generate a complete travel plan.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Backend status |
+| GET | `/health` | Health check |
+| POST | `/plan` | Generate a travel plan |
 
-# 
+### Example API Request
 
-# \### Agent Workflow
+**Endpoint:**
 
-# 
+```text
+POST /plan
+```
 
-# 1\. \*\*Weather Agent\*\*
+**JSON Request:**
 
-# &#x20;  - Retrieves weather information for the selected destination.
+```json
+{
+  "destination": "Jaipur",
+  "days": 2,
+  "budget": 10000,
+  "travel_style": "cultural",
+  "interests": "history, food"
+}
+```
 
-# &#x20;  - Provides weather context for travel planning.
+### Example cURL Request
 
-# 
+```bash
+curl -X POST \
+  "https://travelai-api-cjjx.onrender.com/plan" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "destination": "Jaipur",
+    "days": 2,
+    "budget": 10000,
+    "travel_style": "cultural",
+    "interests": "history, food"
+  }'
+```
 
-# 2\. \*\*Destination Agent\*\*
+### API Response
 
-# &#x20;  - Recommends tourist attractions and destinations.
+The API returns a generated travel plan containing:
 
-# &#x20;  - Considers user interests and travel preferences.
+- Weather information
+- Destination recommendations
+- Day-wise itinerary
+- Budget breakdown
+- Python validation results
+- Gemini AI quality review
 
-# 
+## 🧪 Testing and Quality Assurance
 
-# 3\. \*\*Itinerary Agent\*\*
+TravelAI includes unit testing and hybrid validation to improve the reliability of generated travel plans.
 
-# &#x20;  - Generates a day-wise travel itinerary.
+### Unit Testing
 
-# &#x20;  - Organizes activities according to the requested trip duration.
+The Review Agent is tested using Python's built-in `unittest` framework.
 
-# 
+Run the test suite:
 
-# 4\. \*\*Budget Agent\*\*
+```bash
+python -m unittest test_review_agent -v
+```
 
-# &#x20;  - Estimates accommodation, food, transportation, and activity expenses.
-
-# &#x20;  - Calculates total estimated trip cost and remaining budget.
-
-# 
-
-# 5\. \*\*Review Agent\*\*
-
-# &#x20;  - Performs Python-based rule validation.
-
-# &#x20;  - Uses Google Gemini for AI-powered quality review.
-
-# &#x20;  - Generates a final travel plan validation report.
-
-# 
-
-# \### Agent Execution Flow
-
-# 
-
-# ```text
-
-# Weather Agent
-
-# &#x20;     ↓
-
-# Destination Agent
-
-# &#x20;     ↓
-
-# Itinerary Agent
-
-# &#x20;     ↓
-
-# Budget Agent
-
-# &#x20;     ↓
-
-# Review Agent
-
-# &#x20;     ↓
-
-# Final Travel Plan
-
-# ```
-
-# 
-
-# The workflow is coordinated using LangGraph StateGraph with shared state.
-
-# 
-
-# \## ⚙️ Installation and Setup
-
-# 
-
-# \### 1. Clone the Repository
-
-# 
-
-# ```bash
-
-# git clone https://github.com/vaibhavbatham13-code/TravelAI.git
-
-# ```
-
-# 
-
-# \### 2. Navigate to the Project Directory
-
-# 
-
-# ```bash
-
-# cd TravelAI
-
-# ```
-
-# 
-
-# \### 3. Create a Virtual Environment
-
-# 
-
-# ```bash
-
-# python -m venv venv
-
-# ```
-
-# 
-
-# \### 4. Activate Virtual Environment
-
-# 
-
-# Windows PowerShell:
-
-# 
-
-# ```powershell
-
-# .\\venv\\Scripts\\Activate.ps1
-
-# ```
-
-# 
-
-# \### 5. Install Dependencies
-
-# 
-
-# ```bash
-
-# pip install -r requirements.txt
-
-# ```
-
-# 
-
-# \### 6. Configure Environment Variables
-
-# 
-
-# Configure your Google Gemini API key as an environment variable.
-
-# 
-
-# Example `.env` file:
-
-# 
-
-# ```env
-
-# GOOGLE\_API\_KEY=your\_google\_api\_key
-
-# ```
-
-# 
-
-# Never upload your actual API key to GitHub.
-
-# 
-
-# \*\*Note:\*\* Ensure the application loads the `.env` file locally, if using this configuration method.
-
-# 
-
-# \### 7. Run the Application
-
-# 
-
-# Start the Streamlit frontend:
-
-# 
-
-# ```bash
-
-# streamlit run app.py
-
-# ```
-
-# 
-
-# For the FastAPI backend, open another terminal:
-
-# 
-
-# ```bash
-
-# uvicorn api:app --reload
-
-# ```
-
-# 
-
-# \## 🌐 API Documentation
-
-# 
-
-# TravelAI provides a REST API using FastAPI.
-
-# 
-
-# \### Live API
-
-# 
-
-# \- \*\*Base URL:\*\* https://travelai-api-cjjx.onrender.com
-
-# \- \*\*Interactive API Documentation:\*\* https://travelai-api-cjjx.onrender.com/docs
-
-# 
-
-# \### Available Endpoints
-
-# 
-
-# | Method | Endpoint | Description |
-
-# |---|---|---|
-
-# | GET | `/` | API welcome endpoint |
-
-# | GET | `/health` | Health check |
-
-# | POST | `/plan` | Generate a travel plan |
-
-# 
-
-# \### Example API Request
-
-# 
-
-# ```json
-
-# {
-
-# &#x20; "destination": "Jaipur",
-
-# &#x20; "days": 2,
-
-# &#x20; "budget": 10000,
-
-# &#x20; "travel\_style": "cultural",
-
-# &#x20; "interests": "history, food"
-
-# }
-
-# ```
-
-# 
-
-# \### Example cURL Request
-
-# 
-
-# ```bash
-
-# curl -X POST \\
-
-# &#x20; "https://travelai-api-cjjx.onrender.com/plan" \\
-
-# &#x20; -H "Content-Type: application/json" \\
-
-# &#x20; -d '{
-
-# &#x20;   "destination": "Jaipur",
-
-# &#x20;   "days": 2,
-
-# &#x20;   "budget": 10000,
-
-# &#x20;   "travel\_style": "cultural",
-
-# &#x20;   "interests": "history, food"
-
-# &#x20; }'
-
-# ```
-
-# 
-
-# \### API Response
-
-# 
-
-# The API returns a generated travel plan containing:
-
-# 
-
-# \- Weather information
-
-# \- Destination recommendations
-
-# \- Day-wise itinerary
-
-# \- Budget breakdown
-
-# \- Python validation results
-
-# \- Gemini AI quality review
-
-# 
-
-# \## 🧪 Testing and Quality Assurance
-
-# 
-
-# TravelAI includes unit testing and hybrid validation to improve the reliability of generated travel plans.
-
-# 
-
-# \### Unit Testing
-
-# 
-
-# The Review Agent is tested using Python's built-in `unittest` framework.
-
-# 
-
-# Run the test suite:
-
-# 
-
-# ```bash
-
-# python -m unittest test\_review\_agent -v
-
-# ```
-
-# 
-
-# \
 ### Current Test Results
 
 | Metric | Result |
@@ -435,148 +237,63 @@
 | Execution Time | 0.062 seconds |
 | Test Status | PASSED |
 
+The complete test discovery run also passed 22 tests.
 
-# \### Validation Layers
+### Validation Layers
 
-# 
+**1. Python Rule-Based Validation**
 
-# \*\*1. Python Rule-Based Validation\*\*
+- Checks required travel information.
+- Validates itinerary duration.
+- Checks budget calculations.
+- Detects incorrect destination itinerary durations.
 
-# 
+**2. Gemini AI Quality Review**
 
-# \- Checks required travel information.
+- Evaluates itinerary relevance.
+- Reviews planning quality.
+- Identifies potential budget inconsistencies.
+- Highlights feasibility concerns.
 
-# \- Validates itinerary duration.
+### Compilation Check
 
-# \- Checks budget calculations.
+```bash
+python -m py_compile app.py script4.py api.py test_review_agent.py
+```
 
-# \- Detects incorrect destination itinerary durations.
+## 🚀 Deployment
 
-# 
+The TravelAI backend is deployed using Render.
 
-# \*\*2. Gemini AI Quality Review\*\*
+### Live Backend
 
-# 
+https://travelai-api-cjjx.onrender.com
 
-# \- Evaluates itinerary relevance.
+### API Documentation
 
-# \- Reviews planning quality.
+https://travelai-api-cjjx.onrender.com/docs
 
-# \- Identifies potential budget inconsistencies.
+### Deployment Configuration
 
-# \- Highlights feasibility concerns.
+| Configuration | Details |
+|---|---|
+| Hosting Platform | Render |
+| Backend Framework | FastAPI |
+| ASGI Server | Uvicorn |
+| Source Code Repository | GitHub |
+| Deployment Branch | main |
 
-# 
+### Environment Variables
 
-# \### Compilation Check
+Configure the following environment variable in Render:
 
-# 
+```env
+GOOGLE_API_KEY=your_google_api_key
+```
 
-# ```bash
+Never expose API keys or other sensitive credentials in public repositories.
 
-# python -m py\_compile app.py script4.py api.py test\_review\_agent.py
-
-# ```
-
-# 
-
-# \## 🚀 Deployment
-
-# 
-
-# The TravelAI backend is deployed using Render.
-
-# 
-
-# \### Live Backend
-
-# 
-
-# https://travelai-api-cjjx.onrender.com
-
-# 
-
-# \### API Documentation
-
-# 
-
-# https://travelai-api-cjjx.onrender.com/docs
-
-# 
-
-# \### Deployment Configuration
-
-# 
-
-# | Configuration | Details |
-
-# |---|---|
-
-# | Hosting Platform | Render |
-
-# | Backend Framework | FastAPI |
-
-# | ASGI Server | Uvicorn |
-
-# | Source Code Repository | GitHub |
-
-# | Deployment Branch | development |
-
-# 
-
-# \### Environment Variables
-
-# 
-
-# Configure the following environment variable in Render:
-
-# 
-
-# ```env
-
-# GOOGLE\_API\_KEY=your\_google\_api\_key
-
-# ```
-
-# 
-
-# Never expose API keys or other sensitive credentials in public repositories.
-
-# 
-
-# \## 🔮 Future Scope
-
-# 
-
-# The following improvements can be explored in future versions of TravelAI:
-
-# 
-
-# \- \*\*Real-Time Flight Integration:\*\* Integrate flight search APIs for travel options.
-
-# \- \*\*Hotel Booking Integration:\*\* Provide hotel recommendations and booking support.
-
-# \- \*\*Advanced Weather Forecasting:\*\* Include detailed weather forecasts for travel dates.
-
-# \- \*\*Interactive Maps:\*\* Integrate maps for location visualization and route planning.
-
-# \- \*\*Multilingual Support:\*\* Support multiple languages for a wider audience.
-
-# \- \*\*Enhanced Agent Collaboration:\*\* Improve coordination and communication between specialized AI agents.
-
-# \- \*\*Personalized Recommendations:\*\* Improve recommendations using user preferences and travel history.
-
-# \- \*\*Improved Budget Optimization:\*\* Develop smarter budget allocation and cost optimization features.
-
-# 
-
-# \---
-
-# 
-
-# \*\*Developed as an AI-powered multi-agent travel planning project.\*\*
-
-## Agensi Skill
+## 🧩 Agensi Skill
 
 TravelAI includes an Agensi Skill that allows compatible AI agent environments to interact with the TravelAI API.
 
@@ -588,8 +305,61 @@ TravelAI includes an Agensi Skill that allows compatible AI agent environments t
 - `agensi_skill/references/workflow.md` — Agent workflow documentation
 - `agensi_skill/references/output-format.md` — Output format guidelines
 
-A Claude Code skill is also available under `.claude/skills/travelai/`.
+## 🧠 Claude Code Skill
 
+A Claude Code Skill is also available in the repository under:
 
+```text
+.claude/skills/travelai/
+```
 
+The skill provides instructions and scripts for validating travel inputs and interacting with the TravelAI backend.
 
+### Skill Package
+
+The repository includes a downloadable skill package:
+
+[Download TravelAI Claude Skill ZIP](./TravelAI-Claude-Skill.zip)
+
+The package contains:
+
+- `SKILL.md`
+- `references/workflow.md`
+- `references/output-format.md`
+- `scripts/validate_input.py`
+- `scripts/call_travelai_api.py`
+
+### Backend Configuration
+
+The skill uses the deployed TravelAI API by default.
+
+The API URL can be customized through the `TRAVELAI_API_URL` environment variable.
+
+Default API endpoint:
+
+```text
+https://travelai-api-cjjx.onrender.com/plan
+```
+
+For local development on Windows PowerShell:
+
+```powershell
+$env:TRAVELAI_API_URL="http://127.0.0.1:8000/plan"
+```
+
+## 🔮 Future Scope
+
+The following improvements can be explored in future versions of TravelAI:
+
+- **Real-Time Flight Integration:** Integrate flight search APIs for travel options.
+- **Hotel Booking Integration:** Provide hotel recommendations and booking support.
+- **Advanced Weather Forecasting:** Include detailed weather forecasts for travel dates.
+- **Interactive Maps:** Integrate maps for location visualization and route planning.
+- **Multilingual Support:** Support multiple languages for a wider audience.
+- **Enhanced Agent Collaboration:** Improve coordination and communication between specialized AI agents.
+- **Personalized Recommendations:** Improve recommendations using user preferences and travel history.
+- **Improved Budget Optimization:** Develop smarter budget allocation and cost optimization features.
+
+---
+
+**Developed as an AI-powered multi-agent travel planning project.**
