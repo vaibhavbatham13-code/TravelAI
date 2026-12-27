@@ -53,6 +53,26 @@ Complete endpoint:
 
 `https://travelai-api-cjjx.onrender.com/plan`
 
+### API URL Configuration
+
+By default, the skill uses the deployed TravelAI Render backend.
+
+The API URL can be customized using the `TRAVELAI_API_URL` environment variable.
+
+Default configuration:
+
+```bash
+TRAVELAI_API_URL=https://travelai-api-cjjx.onrender.com/plan
+```
+
+For local development:
+
+```powershell
+$env:TRAVELAI_API_URL="http://127.0.0.1:8000/plan"
+```
+
+This allows the skill to communicate with either the deployed backend or a locally running TravelAI API.
+
 Send a JSON request with this structure:
 
 ```json
