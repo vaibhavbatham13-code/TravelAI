@@ -1,4 +1,4 @@
----
+﻿---
 name: travelai
 description: AI-powered multi-agent travel planning skill. Generates personalized travel plans using the TravelAI FastAPI backend and its five-agent LangGraph workflow.
 ---
@@ -37,25 +37,44 @@ Follow the validation rules implemented in `scripts/validate_input.py`:
 
 Reject invalid inputs and clearly explain what needs to be corrected.
 
+
+
 ## 4. Backend Configuration
 
 The TravelAI backend is hosted on Render.
 
 Base URL:
 
-`https://travelai-api-cjjx.onrender.com`
+https://travelai-api-cjjx.onrender.com
 
 Endpoint:
 
-`POST /plan`
+POST /plan
 
 Complete endpoint:
 
-`https://travelai-api-cjjx.onrender.com/plan`
+https://travelai-api-cjjx.onrender.com/plan
+
+### API URL Configuration
+
+By default, the skill uses the deployed TravelAI Render backend.
+
+The API URL can be customized using the TRAVELAI_API_URL environment variable.
+
+Default configuration:
+
+TRAVELAI_API_URL=https://travelai-api-cjjx.onrender.com/plan
+
+For local development:
+
+$env:TRAVELAI_API_URL="http://127.0.0.1:8000/plan"
+
+This allows the skill to communicate with either the deployed backend or a locally running TravelAI API.
+
+### JSON Request Format
 
 Send a JSON request with this structure:
 
-```json
 {
   "destination": "Jaipur",
   "days": 3,
@@ -63,7 +82,6 @@ Send a JSON request with this structure:
   "travel_style": "Cultural",
   "interests": "History, food"
 }
-```
 
 Use the user's actual inputs instead of the example values.
 
@@ -176,3 +194,4 @@ Follow `references/workflow.md` for the multi-agent execution sequence and backe
 - Do not expose API credentials or secrets.
 - Clearly communicate backend errors.
 - Preserve the generated travel plan's meaning and details.
+

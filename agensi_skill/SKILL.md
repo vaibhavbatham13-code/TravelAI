@@ -1,3 +1,4 @@
+
 ---
 name: travelai
 description: AI-powered multi-agent travel planning skill. Generates personalized travel plans using the TravelAI FastAPI backend and its five-agent LangGraph workflow.
@@ -7,21 +8,27 @@ description: AI-powered multi-agent travel planning skill. Generates personalize
 
 ## 1. Purpose
 
-TravelAI generates personalized travel plans by connecting to a FastAPI backend powered by a five-agent LangGraph architecture.
+TravelAI is an AI-powered multi-agent travel planning system.
 
-The skill must use the actual backend response. Never fabricate travel plans or claim that an API request succeeded when it did not.
+It generates personalized travel plans based on the user's destination, travel duration, budget, travel style, and interests.
+
+The skill communicates with the TravelAI FastAPI backend, which executes a five-agent LangGraph workflow.
+
+The skill must collect user inputs, validate them, call the backend, and present the generated travel plan.
 
 ## 2. Required User Inputs
 
-Collect these five inputs:
+Collect the following five inputs before making an API request:
 
-1. `destination`: Destination city or location.
-2. `days`: Number of travel days (1–30).
-3. `budget`: Total budget as a positive integer.
+1. `destination`: User's preferred travel destination.
+2. `days`: Number of days for the trip.
+3. `budget`: Total travel budget in INR.
 4. `travel_style`: Preferred travel style.
 5. `interests`: User's travel interests.
 
 If any required information is missing, ask the user for it before making the API request.
+
+Use the user's actual inputs instead of example values.
 
 ## 3. Input Validation
 
@@ -37,19 +44,21 @@ Follow the validation rules implemented in `scripts/validate_input.py`:
 
 Reject invalid inputs and clearly explain what needs to be corrected.
 
+Do not make an API request when validation fails.
+
 ## 4. Backend Configuration
 
 The TravelAI backend is hosted on Render.
 
-Base URL:
+**Base URL:**
 
 `https://travelai-api-cjjx.onrender.com`
 
-Endpoint:
+**Endpoint:**
 
 `POST /plan`
 
-Complete endpoint:
+**Complete endpoint:**
 
 `https://travelai-api-cjjx.onrender.com/plan`
 
@@ -59,19 +68,21 @@ By default, the skill uses the deployed TravelAI Render backend.
 
 The API URL can be customized using the `TRAVELAI_API_URL` environment variable.
 
-Default configuration:
+**Default configuration:**
 
 ```bash
 TRAVELAI_API_URL=https://travelai-api-cjjx.onrender.com/plan
 ```
 
-For local development:
+**For local development:**
 
 ```powershell
 $env:TRAVELAI_API_URL="http://127.0.0.1:8000/plan"
 ```
 
 This allows the skill to communicate with either the deployed backend or a locally running TravelAI API.
+
+### JSON Request Format
 
 Send a JSON request with this structure:
 
@@ -91,14 +102,14 @@ Use the user's actual inputs instead of the example values.
 
 Use the Python API execution script to communicate with the TravelAI backend.
 
-Script location:
+**Script location:**
 
-`scripts/call_travelai_api.py`
+`${CLAUDE_SKILL_DIR}/scripts/call_travelai_api.py`
 
 Execute the script using the following command structure:
 
 ```bash
-python scripts/call_travelai_api.py \
+python "${CLAUDE_SKILL_DIR}/scripts/call_travelai_api.py" \
   --destination "DESTINATION" \
   --days DAYS \
   --budget BUDGET \
@@ -108,7 +119,7 @@ python scripts/call_travelai_api.py \
 
 Replace all placeholders with the user's actual travel inputs.
 
-Execution procedure:
+### Execution Procedure
 
 1. Collect all five required inputs.
 2. Validate the inputs using the documented validation rules.
@@ -122,77 +133,61 @@ The script sends an HTTP POST request to the configured TravelAI backend.
 
 Do not claim that a travel plan was generated unless the script returns a successful response.
 
+If the backend returns an error, explain the error clearly without fabricating a travel plan.
+
 ## 6. Multi-Agent Workflow
 
 The backend executes the following LangGraph workflow:
 
-1. Weather Agent — Retrieves weather information.
-2. Destination Agent — Recommends destinations and attractions.
-3. Itinerary Agent — Generates a day-wise itinerary.
-4. Budget Agent — Estimates and organizes travel expenses.
-5. Review Agent — Performs rule-based validation and AI quality review when available.
+1. **Weather Agent** — Retrieves weather information.
+2. **Destination Agent** — Recommends destinations and attractions.
+3. **Itinerary Agent** — Generates a day-wise itinerary.
+4. **Budget Agent** — Estimates and organizes travel expenses.
+5. **Review Agent** — Performs rule-based validation and AI quality review when available.
 
-The agents communicate through the shared TravelState managed by LangGraph.
+The agents communicate through the shared `TravelState` managed by LangGraph.
 
 The skill must not independently claim to execute these agents. The backend is responsible for their execution.
 
-## 7. API Response Handling
+## 7. Output Instructions
 
-### Successful Response
+Present the returned travel plan in a clear, organized, and user-friendly format.
 
-The backend returns:
+Include the following information whenever it is available in the API response:
 
-```json
-{
-  "destination": "Jaipur",
-  "days": 3,
-  "travel_plan": "Generated travel plan..."
-}
-```
+- Destination overview.
+- Weather information.
+- Recommended attractions.
+- Day-wise itinerary.
+- Estimated budget and expenses.
+- Travel recommendations.
+- Review or validation results.
 
-Extract and display the `travel_plan` returned by the backend.
+Preserve the information returned by the backend.
 
-### Validation Error — HTTP 422
+Do not invent missing API response fields, prices, weather information, or recommendations.
 
-Explain that the submitted travel information is invalid and show the available validation details.
+If the backend response is incomplete, clearly communicate which information is unavailable.
 
-### AI Service Error — HTTP 503
+## 8. Error Handling
 
-Explain that the AI service daily quota may have been exceeded and suggest trying again after the quota resets.
+Handle backend errors appropriately.
 
-### Other Errors
+- **400:** Explain that the request contains invalid information.
+- **422:** Explain the input validation issue.
+- **503:** Explain that the AI service or its quota is temporarily unavailable.
+- **500:** Explain that an internal backend error occurred.
+- **Connection error:** Explain that the backend could not be reached.
 
-If the backend is unavailable, times out, or returns another error:
+Never fabricate a successful response when the API request fails.
 
-- Inform the user that the request could not be completed.
-- Do not invent a successful response.
-- Suggest trying again later.
+## 9. Important Instructions
 
-## 8. Output Format
-
-Present the generated travel plan in a readable structure:
-
-1. Trip Overview
-2. Weather Information
-3. Recommended Attractions
-4. Day-wise Itinerary
-5. Budget Summary
-6. Review and Recommendations
-
-Follow `references/output-format.md` for the detailed output structure.
-
-Preserve the actual information returned by the backend. Do not invent missing weather readings, attractions, prices, or validation results.
-
-## 9. Workflow Reference
-
-Follow `references/workflow.md` for the multi-agent execution sequence and backend architecture.
-
-## 10. Important Rules
-
-- Use actual user-provided travel information.
-- Validate inputs before sending requests.
-- Use the configured backend endpoint.
-- Do not fabricate API responses.
-- Do not expose API credentials or secrets.
-- Clearly communicate backend errors.
-- Preserve the generated travel plan's meaning and details.
+- Always collect all five required inputs.
+- Always validate inputs before execution.
+- Use the configured `TRAVELAI_API_URL`.
+- Execute the provided Python API script.
+- Do not bypass the backend workflow.
+- Do not fabricate API responses or travel plans.
+- Present the actual returned travel plan.
+- Clearly communicate backend errors and service limitations.
